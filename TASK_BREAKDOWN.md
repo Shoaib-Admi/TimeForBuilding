@@ -19,7 +19,7 @@
 ## Phase 2 — Database Layer
 | # | Task | Deliverable | Depends On | Status |
 |---|------|-------------|------------|--------|
-| 2.1 | Schema definitions | SchemaDefinitions.gs — column layout for all 34 sheets | Phase 1 | NOT STARTED |
+| 2.1 | Schema definitions | SchemaDefinitions.gs — column layout for all 34 sheets | Phase 1 | COMPLETE |
 | 2.2 | Generic CRUD | Database.gs — batched getRows/insertRow/updateRow/findBy | 2.1 | NOT STARTED |
 | 2.3 | Atomic counters | Sequence counter functions for INV/SR/PUR/PR/INS/INC numbering | 2.2, 1.4 | NOT STARTED |
 

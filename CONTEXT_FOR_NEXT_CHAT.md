@@ -17,7 +17,9 @@
   - `LockUtils.gs`
   - `Validators.gs`
   - `SheetIO.gs`
-- **Phase 2 (Database Layer) is the next task.** Nothing in Phase 2 has been started yet — no schema definitions, no generic CRUD, no sequence counters.
+- **Phase 2 (Database Layer) is underway. Task 2.1 is COMPLETE.** File delivered:
+  - `SchemaDefinitions.gs` — column layout, types, primary keys, FK refs, status fields, and derived-field flags for all 34 sheets. Pure shape definition, no business logic, no writes.
+- **Task 2.2 (Database.gs — generic CRUD) is the next task.** Not started yet.
 - No Google Sheets have been created yet. No Apps Script project has been deployed yet.
 
 ## Build Rule (do not violate)
@@ -29,10 +31,11 @@ Build ONE numbered task from TASK_BREAKDOWN.md at a time. Do not generate code f
 
 ## Immediate Next Task
 
-**Task 2.1 — Schema Definitions (SchemaDefinitions.gs)**
-- Define column layout for all 34 sheets (names, order, types) per SRS Appendix A and the derived-field list in SRS §3.2.
-- This feeds Task 2.2 (Database.gs generic CRUD) and Task 4.1 (sheet bootstrap script).
-- Do not add business logic here — pure schema/shape definitions only.
+**Task 2.2 — Generic CRUD (Database.gs)**
+- Build on `SheetIO.gs` (batched I/O) + `SchemaDefinitions.gs` (shape) to provide schema-aware create/read/update/find functions Services will call directly (e.g. `Database.insert('Customers', obj)`, `Database.findById('Products', id)`, `Database.update('Invoices', id, changes)`).
+- Auto-generates primary keys, auto-stamps CreatedAt/UpdatedAt where those columns exist in the schema, and strips/ignores any derived-field values a caller tries to set directly (use `SchemaDefinitions.getDerivedFields()`).
+- Still no business logic — validation and transaction composition stay in the Service layer. Database.gs only knows "this sheet has these columns, here's how to read/write rows by schema."
+- Feeds Task 2.3 (atomic sequence counters, e.g. INV-#####) and Task 4.1 (sheet bootstrap script, which will call `SchemaDefinitions.getAllSheetNames()` + `getColumnNames()` directly).
 
 ## Key Constraints to Remember Every Session
 

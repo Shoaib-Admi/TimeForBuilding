@@ -1,6 +1,6 @@
 # CURRENT_STATE.md — Retail ERP v3.0
 
-**Overall Status:** IN PROGRESS — Phase 1 (Utilities Layer) underway
+**Overall Status:** IN PROGRESS — Phase 2 (Database Layer) underway
 **Last Updated:** 2026-07-22
 
 Legend: `NOT STARTED` | `IN PROGRESS` | `COMPLETE` | `BLOCKED`
@@ -20,8 +20,8 @@ Legend: `NOT STARTED` | `IN PROGRESS` | `COMPLETE` | `BLOCKED`
 ## Phase B — Database Layer
 | Component | Status | Notes |
 |---|---|---|
-| SchemaDefinitions.gs (34 sheet schemas) | NOT STARTED | |
-| Database.gs (generic batched CRUD) | NOT STARTED | |
+| SchemaDefinitions.gs (34 sheet schemas) | COMPLETE | Column lists, types, PKs, FK refs, status fields, derived-field flags for all 34 sheets |
+| Database.gs (generic batched CRUD) | NOT STARTED | Builds on SheetIO.gs + SchemaDefinitions.gs |
 | Atomic sequence counters (PropertiesService) | NOT STARTED | Lock helper from Phase A will be reused here |
 
 ## Phase C — Auth Service

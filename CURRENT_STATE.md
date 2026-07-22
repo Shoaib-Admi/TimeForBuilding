@@ -1,6 +1,6 @@
 # CURRENT_STATE.md — Retail ERP v3.0
 
-**Overall Status:** IN PROGRESS — Phase 2 (Database Layer) underway
+**Overall Status:** IN PROGRESS — Phase D (Settings Service + Sheet Setup) underway
 **Last Updated:** 2026-07-22
 
 Legend: `NOT STARTED` | `IN PROGRESS` | `COMPLETE` | `BLOCKED`
@@ -21,27 +21,28 @@ Legend: `NOT STARTED` | `IN PROGRESS` | `COMPLETE` | `BLOCKED`
 | Component | Status | Notes |
 |---|---|---|
 | SchemaDefinitions.gs (34 sheet schemas) | COMPLETE | Column lists, types, PKs, FK refs, status fields, derived-field flags for all 34 sheets |
-| Database.gs (generic batched CRUD) | NOT STARTED | Builds on SheetIO.gs + SchemaDefinitions.gs |
-| Atomic sequence counters (PropertiesService) | NOT STARTED | Lock helper from Phase A will be reused here |
+| Database.gs (generic batched CRUD) | COMPLETE | Batched getRows/insertRow/insertRows/updateRow/findBy with date serialization, type coercion, derived-field stripping |
+| Atomic sequence counters (PropertiesService) | COMPLETE | getNextSequence() in Database.gs using LockUtils.withLock() for atomic increment |
 
 ## Phase C — Auth Service
 | Component | Status | Notes |
 |---|---|---|
-| AuthService.gs (login, session, permission check) | NOT STARTED | |
-| Password hashing (salt + hash) | NOT STARTED | |
+| AuthService.gs (login, session, permission check) | COMPLETE | Full implementation with password hashing, session management, RBAC |
+| Password hashing (salt + hash) | COMPLETE | SHA-256 with 1000 iterations + per-user salt |
 | Login UI (in Core.js) | NOT STARTED | |
 
 ## Phase D — Settings Service + Sheet Setup
 | Component | Status | Notes |
 |---|---|---|
-| SettingsService.gs | NOT STARTED | |
-| Sheet bootstrap script (create all 34 sheets + headers) | NOT STARTED | |
+| SetupService.gs (sheet bootstrap) | COMPLETE | Creates all 34 sheets with headers, formatting, and data validation |
+| SettingsService.gs | COMPLETE | Full implementation with save/retrieve/validate/export/import/reset operations |
+| Sheet bootstrap script (create all 34 sheets + headers) | COMPLETE | Implemented in SetupService.gs |
 | Settings.js (UI) | NOT STARTED | |
 
 ## Phase E — Product Domain
 | Component | Status | Notes |
 |---|---|---|
-| ProductService.gs | NOT STARTED | |
+| ProductService.gs | COMPLETE | Full CRUD operations for products, categories, and units |
 | Products.js (UI) | NOT STARTED | |
 
 ## Phase F — Customer Domain

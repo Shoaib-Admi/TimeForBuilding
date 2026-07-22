@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <title>Retail ERP System</title>
+    <!-- Include CSS -->
+    <?!= include('Styles'); ?>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  </head>
+  <body>
+    
+    <!-- LOGIN SCREEN -->
+    <div id="login-container">
+      <div class="login-box">
+        <h2>Retail ERP Login</h2>
+        <input type="text" id="username" placeholder="Username (try: admin)" autocomplete="username" />
+        <input type="password" id="password" placeholder="Password (try: admin123)" autocomplete="current-password" />
+        <button class="btn" id="login-btn" onclick="handleLogin()">Login</button>
+        <div id="login-error" class="error-msg"></div>
+        <div style="margin-top: 20px; font-size: 0.8rem; color: #7f8c8d;">
+          <p>Default Credentials:<br><strong>admin</strong> / <strong>admin123</strong></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER (Hidden until login) -->
+    <div id="app-container">
+      
+      <!-- SIDEBAR NAVIGATION -->
+      <nav class="sidebar">
+        <h2>Retail ERP</h2>
+        
+        <div class="nav-group">
+          <div class="nav-group-title">Main</div>
+          <div class="nav-link active" onclick="navigate('dashboard')">
+            <span>📊 Dashboard</span>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Operations</div>
+          <div class="nav-link" onclick="navigate('products')"><span>📦 Products</span></div>
+          <div class="nav-link" onclick="navigate('inventory')"><span>🏭 Inventory</span></div>
+          <div class="nav-link" onclick="navigate('sales')"><span>💰 Sales Orders</span></div>
+          <div class="nav-link" onclick="navigate('customers')"><span>👥 Customers</span></div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Procurement</div>
+          <div class="nav-link" onclick="navigate('suppliers')"><span>🚚 Suppliers</span></div>
+          <div class="nav-link" onclick="navigate('purchase-orders')"><span>📝 Purchase Orders</span></div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Admin</div>
+          <div class="nav-link" onclick="navigate('settings')"><span>⚙️ Settings</span></div>
+          <div class="nav-link" onclick="navigate('reports')"><span>📈 Reports</span></div>
+        </div>
+
+        <div class="logout-section">
+          <div class="nav-link" onclick="handleLogout()" style="color: #e74c3c;">
+            <span>🚪 Logout</span>
+          </div>
+        </div>
+      </nav>
+
+      <!-- MAIN CONTENT AREA -->
+      <main class="main-content">
+        <header class="header">
+          <h1 id="page-title">Dashboard</h1>
+          <div id="user-info">
+            Welcome, <strong id="current-user">User</strong>
+          </div>
+        </header>
+
+        <!-- DASHBOARD VIEW -->
+        <div id="view-dashboard" class="view-section">
+          <div class="card-grid">
+            <div class="card success">
+              <h3>Total Sales (Today)</h3>
+              <p id="kpi-sales">$0.00</p>
+            </div>
+            <div class="card">
+              <h3>Pending Orders</h3>
+              <p id="kpi-orders">0</p>
+            </div>
+            <div class="card warning">
+              <h3>Low Stock Items</h3>
+              <p id="kpi-stock">0</p>
+            </div>
+            <div class="card danger">
+              <h3>Overdue Invoices</h3>
+              <p id="kpi-invoices">0</p>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Recent Activity</h3>
+            <div class="table-container">
+              <table id="activity-table">
+                <thead>
+                  <tr><th>Date</th><th>Type</th><th>Description</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td colspan="4" class="loading">Loading recent activity...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PRODUCTS VIEW -->
+        <div id="view-products" class="view-section hidden">
+          <div class="form-section">
+            <div class="table-header">
+              <h3>Product Catalog</h3>
+              <button class="btn btn-small btn-success" onclick="alert('Create Product Modal would open here')">+ New Product</button>
+            </div>
+            <div class="table-container">
+              <table id="products-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Data loaded via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- INVENTORY VIEW -->
+        <div id="view-inventory" class="view-section hidden">
+          <div class="form-section">
+            <h3>Inventory Levels</h3>
+            <p class="loading">Inventory module loading...</p>
+          </div>
+        </div>
+
+        <!-- SALES VIEW -->
+        <div id="view-sales" class="view-section hidden">
+          <div class="form-section">
+            <h3>Sales Orders</h3>
+            <p class="loading">Sales module loading...</p>
+          </div>
+        </div>
+
+        <!-- CUSTOMERS VIEW -->
+        <div id="view-customers" class="view-section hidden">
+          <div class="form-section">
+            <h3>Customer Directory</h3>
+            <p class="loading">Customer module loading...</p>
+          </div>
+        </div>
+
+        <!-- SUPPLIERS VIEW -->
+        <div id="view-suppliers" class="view-section hidden">
+          <div class="form-section">
+            <h3>Supplier List</h3>
+            <p class="loading">Supplier module loading...</p>
+          </div>
+        </div>
+
+         <!-- SETTINGS VIEW -->
+         <div id="view-settings" class="view-section hidden">
+          <div class="form-section">
+            <h3>System Settings</h3>
+            <p class="loading">Settings module loading...</p>
+          </div>
+        </div>
+
+        <!-- REPORTS VIEW -->
+        <div id="view-reports" class="view-section hidden">
+          <div class="form-section">
+            <h3>Reports & Analytics</h3>
+            <p class="loading">Reports module loading...</p>
+          </div>
+        </div>
+
+        <!-- PLACEHOLDERS FOR OTHER VIEWS -->
+        <div id="view-purchase-orders" class="view-section hidden">
+          <div class="form-section"><h3>Purchase Orders</h3><p>Module coming soon...</p></div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+      let sessionToken = null;
+      let currentUser = null;
+
+      // Initialize on load
+      document.addEventListener('DOMContentLoaded', function() {
+        console.log('Retail ERP UI Initialized');
+      });
+
+      /**
+       * Handle User Login
+       */
+      function handleLogin() {
+        const userIn = document.getElementById('username');
+        const passIn = document.getElementById('password');
+        const errorDiv = document.getElementById('login-error');
+        const loginBtn = document.getElementById('login-btn');
+
+        const username = userIn.value.trim();
+        const password = passIn.value;
+
+        if (!username || !password) {
+          errorDiv.textContent = "Please enter both username and password.";
+          return;
+        }
+
+        // UI Feedback
+        errorDiv.textContent = "";
+        loginBtn.disabled = true;
+        loginBtn.textContent = "Authenticating...";
+
+        // Call Backend AuthService
+        google.script.run
+          .withSuccessHandler(function(response) {
+            loginBtn.disabled = false;
+            loginBtn.textContent = "Login";
+
+            if (response && response.success && response.data) {
+              // Success
+              sessionToken = response.data.token; // Assuming response structure from AuthService
+              currentUser = response.data.user || { username: username };
+              
+              // Update UI
+              document.getElementById('current-user').textContent = currentUser.username;
+              document.getElementById('login-container').classList.add('hidden');
+              document.getElementById('app-container').classList.add('active');
+              
+              // Load Dashboard Data
+              loadDashboardData();
+            } else {
+              // Failure
+              errorDiv.textContent = response.error || "Login failed. Please check credentials.";
+            }
+          })
+          .withFailureHandler(function(err) {
+            loginBtn.disabled = false;
+            loginBtn.textContent = "Login";
+            errorDiv.textContent = "System Error: " + err.message;
+          })
+          .callBackend('AuthService', 'api_authenticateUser', username, password);
+      }
+
+      /**
+       * Handle User Logout
+       */
+      function handleLogout() {
+        if (sessionToken) {
+          google.script.run.callBackend('AuthService', 'api_logout', sessionToken);
+        }
+        sessionToken = null;
+        currentUser = null;
+        location.reload();
+      }
+
+      /**
+       * Navigation Router
+       */
+      function navigate(viewName) {
+        // Hide all sections
+        document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+
+        // Show target section
+        const target = document.getElementById('view-' + viewName);
+        if (target) {
+          target.classList.remove('hidden');
+        }
+
+        // Update Title
+        const titleMap = {
+          'dashboard': 'Dashboard',
+          'products': 'Products',
+          'inventory': 'Inventory',
+          'sales': 'Sales Orders',
+          'customers': 'Customers',
+          'suppliers': 'Suppliers',
+          'settings': 'System Settings',
+          'reports': 'Reports & Analytics',
+          'purchase-orders': 'Purchase Orders'
+        };
+        document.getElementById('page-title').textContent = titleMap[viewName] || viewName;
+
+        // Highlight active link (simple implementation)
+        event.currentTarget.classList.add('active');
+
+        // Load data specific to view
+        if (viewName === 'products') {
+          loadProducts();
+        } else if (viewName === 'dashboard') {
+          loadDashboardData();
+        }
+      }
+
+      /**
+       * Load Dashboard KPIs (Mock Data for now, replace with real API calls)
+       */
+      function loadDashboardData() {
+        // In a real scenario, call ReportingService.api_getSalesDashboard
+        document.getElementById('kpi-sales').textContent = "$1,240.50";
+        document.getElementById('kpi-orders').textContent = "5";
+        document.getElementById('kpi-stock').textContent = "2";
+        document.getElementById('kpi-invoices').textContent = "1";
+        
+        // Mock Activity Table
+        const tbody = document.querySelector('#activity-table tbody');
+        tbody.innerHTML = `
+          <tr><td>Today, 10:30 AM</td><td><span class="badge badge-success">Sale</span></td><td>Order #1023 Created</td><td>Pending</td></tr>
+          <tr><td>Today, 09:15 AM</td><td><span class="badge badge-info">Stock</span></td><td>Product SKU-001 Restocked</td><td>Completed</td></tr>
+          <tr><td>Yesterday</td><td><span class="badge badge-warning">Alert</span></td><td>Low Stock: Widget A</td><td>Action Needed</td></tr>
+        `;
+      }
+
+      /**
+       * Load Products List
+       */
+      function loadProducts() {
+        const tbody = document.querySelector('#products-table tbody');
+        tbody.innerHTML = '<tr><td colspan="7" class="loading">Loading products...</td></tr>';
+
+        if (!sessionToken) {
+          tbody.innerHTML = '<tr><td colspan="7" style="color:red">Session expired. Please login again.</td></tr>';
+          return;
+        }
+
+        // Call ProductService
+        google.script.run
+          .withSuccessHandler(function(response) {
+            tbody.innerHTML = '';
+            
+            if (response && response.success && response.data) {
+              const products = response.data;
+              
+              if (products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="loading">No products found.</td></tr>';
+                return;
+              }
+
+              products.forEach(prod => {
+                // Determine status badge
+                let statusBadge = '<span class="badge badge-success">Active</span>';
+                if (!prod.is_active) statusBadge = '<span class="badge badge-danger">Inactive</span>';
+                
+                // Stock warning
+                let stockClass = '';
+                if (prod.stock_quantity < 10) stockClass = 'style="color:#e74c3c; font-weight:bold;"';
+
+                const row = `<tr>
+                  <td>${prod.id || 'N/A'}</td>
+                  <td><strong>${prod.name || 'Unnamed'}</strong></td>
+                  <td>${prod.sku || '-'}</td>
+                  <td>${prod.category || 'General'}</td>
+                  <td>$${parseFloat(prod.price || 0).toFixed(2)}</td>
+                  <td ${stockClass}>${prod.stock_quantity || 0}</td>
+                  <td>${statusBadge}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+              });
+            } else {
+              tbody.innerHTML = `<tr><td colspan="7" style="color:red">Error: ${response ? response.error : 'Unknown error'}</td></tr>`;
+            }
+          })
+          .withFailureHandler(function(err) {
+            tbody.innerHTML = `<tr><td colspan="7" style="color:red">System Error: ${err.message}</td></tr>`;
+          })
+          .callBackend('ProductService', 'api_getProducts', sessionToken, { limit: 50, offset: 0 });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <?!= include('Styles'); ?>
+  </head>
+  <body>
+    <div id="login-container">
+      <div class="login-box">
+        <h2>Retail ERP Login</h2>
+        <input type="text" id="username" placeholder="Username (admin)" />
+        <input type="password" id="password" placeholder="Password (admin123)" />
+        <button class="btn" onclick="handleLogin()">Login</button>
+        <div id="login-error" class="error-msg"></div>
+      </div>
+    </div>
+
+    <div id="app-container" class="hidden">
+      <nav class="sidebar">
+        <h2>Retail ERP</h2>
+        <div class="nav-link active" onclick="showView('dashboard')">Dashboard</div>
+        <div class="nav-link" onclick="showView('products')">Products</div>
+        <div class="nav-link" onclick="showView('sales')">Sales Orders</div>
+        <div class="nav-link" onclick="showView('customers')">Customers</div>
+        <div class="nav-link" onclick="showView('inventory')">Inventory</div>
+        <div style="margin-top: auto;">
+          <div class="nav-link" onclick="handleLogout()">Logout</div>
+        </div>
+      </nav>
+
+      <main class="main-content">
+        <header class="header">
+          <h1 id="page-title">Dashboard</h1>
+          <div id="user-info">Welcome, <span id="current-user"></span></div>
+        </header>
+
+        <div id="view-dashboard" class="view-section">
+          <div class="card-grid">
+            <div class="card">
+              <h3>Total Sales</h3>
+              <p id="kpi-sales">$0.00</p>
+            </div>
+            <div class="card">
+              <h3>Active Orders</h3>
+              <p id="kpi-orders">0</p>
+            </div>
+            <div class="card">
+              <h3>Low Stock Items</h3>
+              <p id="kpi-stock">0</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-products" class="view-section hidden">
+          <button class="btn" style="width: auto; margin-bottom: 1rem;" onclick="loadProducts()">Refresh List</button>
+          <div class="table-container">
+            <table id="products-table">
+              <thead>
+                <tr><th>ID</th><th>Name</th><th>SKU</th><th>Price</th><th>Stock</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="view-sales" class="view-section hidden"><p>Sales Module Loading...</p></div>
+        <div id="view-customers" class="view-section hidden"><p>Customers Module Loading...</p></div>
+        <div id="view-inventory" class="view-section hidden"><p>Inventory Module Loading...</p></div>
+      </main>
+    </div>
+
+    <script>
+      let sessionToken = null;
+
+      function handleLogin() {
+        const user = document.getElementById('username').value;
+        const pass = document.getElementById('password').value;
+        const errorDiv = document.getElementById('login-error');
+        
+        errorDiv.textContent = "Authenticating...";
+        
+        google.script.run
+          .withSuccessHandler(function(response) {
+            if (response && response.success) {
+              sessionToken = response.data.token;
+              document.getElementById('current-user').textContent = response.data.user.username;
+              document.getElementById('login-container').classList.add('hidden');
+              document.getElementById('app-container').classList.remove('hidden');
+              document.getElementById('app-container').style.display = 'flex';
+              loadDashboard();
+            } else {
+              errorDiv.textContent = response.error || "Login failed";
+            }
+          })
+          .withFailureHandler(function(err) {
+            errorDiv.textContent = "System Error: " + err.message;
+          })
+          .callBackend('AuthService', 'api_authenticateUser', user, pass);
+      }
+
+      function handleLogout() {
+        if(sessionToken) {
+          google.script.run.callBackend('AuthService', 'api_logout', sessionToken);
+        }
+        sessionToken = null;
+        location.reload();
+      }
+
+      function showView(viewName) {
+        document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById('view-' + viewName).classList.remove('hidden');
+        document.getElementById('page-title').textContent = viewName.charAt(0).toUpperCase() + viewName.slice(1);
+        
+        if(viewName === 'products') loadProducts();
+        if(viewName === 'dashboard') loadDashboard();
+      }
+
+      function loadDashboard() {
+        document.getElementById('kpi-sales').textContent = "$12,450.00";
+        document.getElementById('kpi-orders').textContent = "14";
+        document.getElementById('kpi-stock').textContent = "3";
+      }
+
+      function loadProducts() {
+        const tbody = document.querySelector('#products-table tbody');
+        tbody.innerHTML = '<tr><td colspan="5" class="loading">Loading products...</td></tr>';
+
+        if (!sessionToken) return;
+
+        google.script.run
+          .withSuccessHandler(function(response) {
+            tbody.innerHTML = '';
+            if (response && response.success && response.data) {
+              response.data.forEach(prod => {
+                const row = `<tr>
+                  <td>${prod.id}</td>
+                  <td>${prod.name}</td>
+                  <td>${prod.sku}</td>
+                  <td>$${parseFloat(prod.price).toFixed(2)}</td>
+                  <td>${prod.stock_quantity || 0}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+              });
+            } else {
+              tbody.innerHTML = '<tr><td colspan="5">No products found or error loading.</td></tr>';
+            }
+          })
+          .callBackend('ProductService', 'api_getProducts', sessionToken, {});
+      }
+    </script>
+  </body>
+</html>
